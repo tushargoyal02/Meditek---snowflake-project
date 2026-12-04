@@ -1,8 +1,0 @@
-patient_id,first_name,last_name,dob,gender,phone,email,national_id,city,insurance_plan,updated_at
-P1002,Diya,Sharma,1953-02-07,M,9642621108,diya.sharma1@mail.com,143442579928,Bengaluru,GOLD,2026-11-03 11:15:00
-P1005,Rahul,Singh,1960-09-10,F,9719927151,rahul.singh4@mail.com,415021391750,Hyderabad,GOLD,2026-11-03 11:15:00
-P1018,Ananya,Menon,2020-04-19,M,9107721109,ananya.menon17@mail.com,216319644750,Mumbai,BASIC,2026-11-03 11:15:00
-P1021,Dev,Sharma,1962-01-13,F,9959629660,dev.sharma20@mail.com,279050734139,Pune,PLATINUM,2026-11-03 11:15:00
-P1024,Priya,Sharma,1999-05-26,F,9406284028,priya.sharma23@mail.com,793089733536,Delhi,GOLD,2026-11-03 12:00:00
-P1025,Aarav,Nair,1957-10-24,M,9903132646,aarav.nair24@mail.com,613819361821,Ahmedabad,SILVER,2026-11-03 12:00:00
-P1002,Diya,Sharma,1953-02-07,M,9642621108,diya.sharma1@mail.com,143442579928,Bengaluru,GOLD,2026-11-03 11:15:00
