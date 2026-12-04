@@ -19,5 +19,9 @@ select
     f.value:description::VARCHAR AS diagnosis,
     f.value:icd10::VARCHAR AS icd10
 
+    source_file,
+    load_timestamp
+
+
 from Bronze_sch.bronze_json_01,
 lateral flatten(input => raw:diagnosis) as f;
