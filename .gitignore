@@ -1,0 +1,13 @@
+# Sensitive credentials
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local exports - patient data protection
+exports/
+
+# Virtual environment
+venv/
+.venv/
