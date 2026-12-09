@@ -20,6 +20,7 @@ create table if not exists meditekdb.bronze_sch.patients_raw (
 
 -- load patients csv files
 
+
 copy into meditekdb.bronze_sch.patients_raw
 (
     patient_id,
@@ -49,4 +50,5 @@ from (
 file_format = (
     format_name = 'meditekdb.bronze_sch.meditek_csv_format'
 )
-on_error = 'continue';
+pattern = '.*patients_.*[.]csv'
+on_error = 'abort_statement';

@@ -37,4 +37,4 @@ from (
 file_format = (
     format_name = 'meditekdb.bronze_sch.meditek_csv_format'
 )
-on_error = 'continue';
+on_error = 'abort_statemen';

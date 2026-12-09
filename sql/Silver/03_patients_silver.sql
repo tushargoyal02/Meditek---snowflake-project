@@ -15,6 +15,8 @@ create table if not exists meditekdb.silver_sch.patients_clean (
     updated_at timestamp_ntz
 );
 
+-- merge latest patient records into silver
+
 merge into meditekdb.silver_sch.patients_clean as target
 using (
     select
@@ -39,7 +41,10 @@ using (
 ) as source
 on target.patient_id = source.patient_id
 
-when matched and source.updated_at > target.updated_at
+when matched and (
+    target.updated_at is null
+    or source.updated_at > target.updated_at
+)
 then update set
     target.first_name = source.first_name,
     target.last_name = source.last_name,
@@ -53,12 +58,28 @@ then update set
     target.updated_at = source.updated_at
 
 when not matched then insert (
-    patient_id, first_name, last_name, dob, gender,
-    phone, email, national_id, city, insurance_plan, updated_at
+    patient_id,
+    first_name,
+    last_name,
+    dob,
+    gender,
+    phone,
+    email,
+    national_id,
+    city,
+    insurance_plan,
+    updated_at
 )
 values (
-    source.patient_id, source.first_name, source.last_name,
-    source.dob, source.gender, source.phone, source.email,
-    source.national_id, source.city, source.insurance_plan,
+    source.patient_id,
+    source.first_name,
+    source.last_name,
+    source.dob,
+    source.gender,
+    source.phone,
+    source.email,
+    source.national_id,
+    source.city,
+    source.insurance_plan,
     source.updated_at
 );

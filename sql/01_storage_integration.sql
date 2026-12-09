@@ -2,7 +2,7 @@
 -- meditek project
 -- storage integration configuration
 
-create storage integration meditek_s3_int
+create storage integration s3_integration
     type = external_stage
     storage_provider = s3
     enabled = true
