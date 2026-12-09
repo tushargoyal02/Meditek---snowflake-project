@@ -1,34 +1,114 @@
-merge into parquetS.silver_lab_results t using (
+-- merge data into silver_device_vitals
+
+merge into parquetS.silver_device_vitals as t using (
     select
-        trim(data:lab_id::varchar) as lab_id,
-        trim(data:visit_id::varchar) as visit_id,
+        trim(data:device_id::varchar) as device_id,
         trim(data:patient_id::varchar) as patient_id,
-        upper(trim(data:test_code::varchar)) as test_code,
-        trim(data:test_name::varchar) as test_name,
-        try_to_double(data:result_value::varchar) as result_value,
-        trim(data:unit::varchar) as unit,
-        try_to_double(data:ref_low::varchar) as ref_low,
-        try_to_double(data:ref_high::varchar) as ref_high,
-        upper(trim(data:abnormal_flag::varchar)) as abnormal_flag,
-        data:collected_ts::timestamp_ntz as collected_ts,
-        data:updated_at::timestamp_ntz as updated_at,
+        iff(
+            try_to_number(data:reading_ts::varchar) is not null,
+            to_timestamp_ntz(data:reading_ts::number, 6),
+            try_to_timestamp_ntz(data:reading_ts::varchar)
+        ) as reading_ts,
+        try_to_number(data:heart_rate::varchar) as heart_rate,
+        try_to_number(data:spo2::varchar) as spo2,
+        try_to_double(data:temp_c::varchar) as temp_c,
+        try_to_number(data:bp_sys::varchar) as bp_sys,
+        try_to_number(data:bp_dia::varchar) as bp_dia,
         ingestion_file as src_file,
         ingestion_time
     from
-        parquetB.bronze_lab_results
+        parquetB.bronze_device_vitals
     where
-        data:lab_id is not null qualify row_number() over (
-            partition by trim(data:lab_id::varchar)
+        data:device_id is not null
+        and data:reading_ts is not null qualify row_number() over (
+            partition by trim(data:device_id::varchar),
+            reading_ts
             order by
-                data:updated_at::timestamp_ntz desc,
                 ingestion_time desc
         ) = 1
-) s on t.lab_id = s.lab_id
-when matched
-and (
-    t.updated_at is null
-    or s.updated_at >= t.updated_at
-) then
+) s on t.device_id = s.device_id
+and t.reading_ts = s.reading_ts
+when matched then
+update
+set
+    t.patient_id = s.patient_id,
+    t.heart_rate = s.heart_rate,
+    t.spo2 = s.spo2,
+    t.temp_c = s.temp_c,
+    t.bp_sys = s.bp_sys,
+    t.bp_dia = s.bp_dia,
+    t.src_file = s.src_file,
+    t.ingestion_time = s.ingestion_time,
+    t.silver_loaded_at = current_timestamp()
+    when not matched then
+insert
+    (
+        device_id,
+        patient_id,
+        reading_ts,
+        heart_rate,
+        spo2,
+        temp_c,
+        bp_sys,
+        bp_dia,
+        src_file,
+        ingestion_time
+    )
+values
+    (
+        s.device_id,
+        s.patient_id,
+        s.reading_ts,
+        s.heart_rate,
+        s.spo2,
+        s.temp_c,
+        s.bp_sys,
+        s.bp_dia,
+        s.src_file,
+        s.ingestion_time
+    );
+
+
+-- data merging into silver.lab_result
+    merge into parquetS.silver_lab_results t using (
+        select
+            trim(data:lab_id::varchar) as lab_id,
+            trim(data:visit_id::varchar) as visit_id,
+            trim(data:patient_id::varchar) as patient_id,
+            upper(trim(data:test_code::varchar)) as test_code,
+            trim(data:test_name::varchar) as test_name,
+            try_to_double(data:result_value::varchar) as result_value,
+            trim(data:unit::varchar) as unit,
+            try_to_double(data:ref_low::varchar) as ref_low,
+            try_to_double(data:ref_high::varchar) as ref_high,
+            upper(trim(data:abnormal_flag::varchar)) as abnormal_flag,
+            iff(
+                try_to_number(data:collected_ts::varchar) is not null,
+                to_timestamp_ntz(data:collected_ts::number, 6),
+                try_to_timestamp_ntz(data:collected_ts::varchar)
+            ) as collected_ts,
+            iff(
+                try_to_number(data:updated_at::varchar) is not null,
+                to_timestamp_ntz(data:updated_at::number, 6),
+                try_to_timestamp_ntz(data:updated_at::varchar)
+            ) as updated_at,
+            ingestion_file as src_file,
+            ingestion_time
+        from
+            parquetB.bronze_lab_results
+        where
+            data:lab_id is not null qualify row_number() over (
+                partition by trim(data:lab_id::varchar)
+                order by
+                    updated_at desc,
+                    ingestion_time desc
+            ) = 1
+    ) s on t.lab_id = s.lab_id
+    when matched
+    and (
+        t.updated_at is null
+        or s.updated_at >= t.updated_at
+    ) then
 update
 set
     t.visit_id = s.visit_id,
