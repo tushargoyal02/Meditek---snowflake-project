@@ -1,10 +1,12 @@
---creating stage for they parquet 
-create or replace stage parquet
+
+
+-- creating stage for parquet files
+create or replace stage Meditek_stage
 url = 's3://meditek-snowflake-project/parquet/'
-storage_integration = s3_parquets;
+storage_integration = s3_integration;
 
 -- getting aws external id
-desc integration s3_parquets;
-desc stage parquet;
+desc integration s3_integration;
+desc stage Meditek_stage;
 -- listing stage 
-list @parquet;
+list @Meditek_stage;
