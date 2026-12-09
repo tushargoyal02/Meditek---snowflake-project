@@ -1,9 +1,9 @@
-use database parquet;
--- create or replace schema parquetS;
-use schema parquetS;
--- creating table
-create
-or replace table silver_device_vitals (
+use database Meditekdb;
+create schema if not exists Silver_sch;
+use schema Silver_sch;
+
+-- creating table for device vitals
+create table if not exists Meditekdb.Silver_sch.DEVICE_VITALS (
     device_id varchar(50),
     patient_id varchar(50),
     reading_ts timestamp_ntz,
@@ -16,9 +16,9 @@ or replace table silver_device_vitals (
     ingestion_time timestamp_ntz,
     silver_loaded_at timestamp_ntz default current_timestamp()
 );
--- table for silver_lab_result
-create
-or replace table silver_lab_results (
+
+-- creating table for lab results
+create table if not exists Meditekdb.Silver_sch.LAB_RESULTS (
     lab_id varchar(50),
     visit_id varchar(50),
     patient_id varchar(50),

@@ -1,6 +1,6 @@
--- merge data into silver_device_vitals
 
-merge into parquetS.silver_device_vitals as t using (
+-- merge data into Silver_sch.DEVICE_VITALS
+merge into Meditekdb.Silver_sch.DEVICE_VITALS as t using (
     select
         trim(data:device_id::varchar) as device_id,
         trim(data:patient_id::varchar) as patient_id,
@@ -17,7 +17,7 @@ merge into parquetS.silver_device_vitals as t using (
         ingestion_file as src_file,
         ingestion_time
     from
-        parquetB.bronze_device_vitals
+        Meditekdb.Bronze_sch.EXT_DEVICE_VITALS
     where
         data:device_id is not null
         and data:reading_ts is not null qualify row_number() over (
@@ -69,8 +69,8 @@ values
     );
 
 
--- data merging into silver.lab_result
-    merge into parquetS.silver_lab_results t using (
+-- data merging into Silver_sch.LAB_RESULTS
+    merge into Meditekdb.Silver_sch.LAB_RESULTS t using (
         select
             trim(data:lab_id::varchar) as lab_id,
             trim(data:visit_id::varchar) as visit_id,
@@ -95,7 +95,7 @@ values
             ingestion_file as src_file,
             ingestion_time
         from
-            parquetB.bronze_lab_results
+            Meditekdb.Bronze_sch.LAB_RESULTS_RAW
         where
             data:lab_id is not null qualify row_number() over (
                 partition by trim(data:lab_id::varchar)

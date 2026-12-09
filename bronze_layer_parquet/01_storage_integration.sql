@@ -1,10 +1,13 @@
--- create or replace database parquet;
-use parquet;
--- create or replace schema parquetB;
-use schema parquetB;
 use role accountadmin;
+
+create database if not exists Meditekdb;
+use database Meditekdb;
+
+create schema if not exists Bronze_sch;
+use schema Bronze_sch;
+
 -- creating storage INTEGRATION 
-create storage integration s3_parquets
+create storage integration if not exists s3_integration
   type = external_stage
   storage_provider = 'S3'
   enabled = true
