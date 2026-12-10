@@ -1,5 +1,4 @@
-SELECT * FROM BRONZE_JSON_01
-select 
+ select 
     raw:visit_id::VARCHAR AS visit_id,
     raw:patient_id::VARCHAR AS patient_id,
     raw:dept_id::VARCHAR AS dept_id,
@@ -22,5 +21,5 @@ select
     load_timestamp
 
 
-from visitdb.bronze.bronze_json_01,
+from bronze_sch.visits_raw,
 lateral flatten(input => raw:diagnosis) as f;

@@ -1,21 +1,23 @@
-create or replace pipe visitdb.bronze.json_01_pipe
+ create or replace pipe Bronze_sch.json_pipe
 auto_ingest=true
-as copy into visitdb.bronze.bronze_json_01
+as copy into Bronze_sch.visits_raw
 (raw,source_file,load_timestamp)
 from(select $1,
 metadata$filename,
 current_timestamp():: timestamp_ntz
-from @visitdb.bronze.visit_stage/json/
+from @Bronze_sch.Meditek_stage/json/
 )
 file_format=(format_name=json_ff);
-copy into visitdb.bronze.bronze_json_01
+
+
+copy into Bronze_sch.visits_raw
         (raw, source_file, load_timestamp)
 from (
     select 
         $1, 
         metadata$filename,
         current_timestamp() :: timestamp_ntz
-from @visitdb.bronze.visit_stage/
+from @Bronze_sch.Meditek_stage/
 )
 files = ('visit-2026-11-01.json')
 file_format =(format_name=json_ff);
