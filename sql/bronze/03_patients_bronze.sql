@@ -1,5 +1,5 @@
 
--- patients bronze
+-- CREATE BRONZE TABLE AND LOAD PATIENTS CSV FILES
 
 create table if not exists meditekdb.bronze_sch.patients_raw (
     patient_id varchar,
@@ -18,8 +18,7 @@ create table if not exists meditekdb.bronze_sch.patients_raw (
     loaded_at timestamp_ntz default current_timestamp()
 );
 
--- load patients csv files
-
+-- LOAD PATIENTS CSV FILES
 
 copy into meditekdb.bronze_sch.patients_raw
 (
@@ -45,7 +44,7 @@ from (
         metadata$filename,
         metadata$file_row_number,
         current_timestamp()::timestamp_ntz
-    from @meditekdb.bronze_sch.meditek_stage/
+    from @meditekdb.bronze_sch.s3_integration/
 )
 file_format = (
     format_name = 'meditekdb.bronze_sch.meditek_csv_format'

@@ -1,12 +1,10 @@
--- departments stream
+-- CREATE BRONZE STREAMS FOR CSV TABLES
 
-create stream meditek_db.bronze_schema.meditek_departments_stream
-on table meditek_db.bronze_schema.departments_raw;
+create stream if not exists meditekdb.bronze_sch.meditek_departments_stream
+on table meditekdb.bronze_sch.departments_raw;
 
--- doctors stream
-create stream meditek_db.bronze_schema.meditek_doctors_stream
-on table meditek_db.bronze_schema.doctors_raw;
+create stream if not exists meditekdb.bronze_sch.meditek_doctors_stream
+on table meditekdb.bronze_sch.doctors_raw;
 
--- patients stream
-create stream meditek_db.bronze_schema.meditek_patients_stream
-on table meditek_db.bronze_schema.patients_raw;
+create stream if not exists meditekdb.bronze_sch.meditek_patients_stream
+on table meditekdb.bronze_sch.patients_raw;

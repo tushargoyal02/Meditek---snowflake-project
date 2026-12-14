@@ -32,9 +32,10 @@ from (
         $5,
         metadata$filename,
         current_timestamp()::timestamp_ntz
-    from @meditekdb.bronze_sch.meditek_stage/doctors.csv
+    -- USE THE ACTUAL PROJECT STAGE
+from @meditekdb.bronze_sch.s3_integration/doctors.csv
 )
 file_format = (
     format_name = 'meditekdb.bronze_sch.meditek_csv_format'
 )
-on_error = 'abort_statemen';
+on_error = 'abort_statement';
