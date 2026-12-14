@@ -1,14 +1,3 @@
-create or replace database visitdb;
-use visitdb;
-select current_database();
-
-create or replace schema Bronze_sch;
-create or replace schema Silver_sch;
-create or replace schema Gold_sch;
-
-
-
--- Bronze Schema Work
 use schema Bronze_sch;
 
 use role accountadmin;

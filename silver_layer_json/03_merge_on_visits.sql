@@ -1,4 +1,4 @@
-merge into silver_sch.silver_json_01 as S -- target Table
+merge into silver_sch.visits as S -- target Table
 using (
     select 
     raw:visit_id::VARCHAR AS visit_id,
@@ -22,11 +22,10 @@ using (
     source_file,
     load_timestamp
 
-from Bronze_sch.bronze_json_01,
+from Bronze_sch.visits_raw,
 lateral flatten(input => raw:diagnosis) as f
 
 qualify row_number() over(partition by visit_id, icd10 order by load_timestamp desc)=1
-
 ) as B -- Source Table
 on 
     B.visit_id = S.visit_id

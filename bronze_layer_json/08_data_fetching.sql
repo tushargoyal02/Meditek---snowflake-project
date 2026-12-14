@@ -1,26 +1,5 @@
--- Silver Schema Work
-use schema silver_sch;
+select * from visits_raw;
 
-create or replace table silver_sch.silver_json_01
-(
-    visit_id VARCHAR,
-    patient_id VARCHAR,
-    dept_id VARCHAR,
-    doctor_id VARCHAR,
-    visit_type VARCHAR,
-    status VARCHAR,
-    visit_ts TIMESTAMP_NTZ,
-    updated_at TIMESTAMP_NTZ,
-    amount NUMBER(10,2),
-    currency VARCHAR,
-    insurance_covered BOOLEAN,
-    diagnosis VARCHAR,
-    icd10 VARCHAR,
-    source_file VARCHAR,
-    load_timestamp TIMESTAMP_NTZ
-);
-
-insert into silver_sch.silver_json_01
 select 
     raw:visit_id::VARCHAR AS visit_id,
     raw:patient_id::VARCHAR AS patient_id,
@@ -45,5 +24,3 @@ select
 
 from Bronze_sch.bronze_json_01,
 lateral flatten(input => raw:diagnosis) as f;
-
-select * from silver_sch.silver_json_01;

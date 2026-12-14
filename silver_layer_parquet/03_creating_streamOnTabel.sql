@@ -1,8 +1,10 @@
 
--- for devices_result stream
-create stream if not exists parquetS.parquet_stream on table parquetS.silver_device_vitals;
 
 
+-- for device vitals stream
+create stream if not exists Meditekdb.Silver_sch.S_DEVICE_VITALS
+    on table Meditekdb.Silver_sch.DEVICE_VITALS;
 
--- for lab_result stream
-create stream if not exists parquetS.parquet_stream2 on table parquetS.silver_lab_results;
+-- for lab results stream
+create stream if not exists Meditekdb.Silver_sch.S_LAB_RESULTS
+    on table Meditekdb.Silver_sch.LAB_RESULTS;

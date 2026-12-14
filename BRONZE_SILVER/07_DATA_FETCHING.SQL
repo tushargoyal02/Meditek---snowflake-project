@@ -1,6 +1,4 @@
-select * from bronze_json_01;
-
-select 
+ select 
     raw:visit_id::VARCHAR AS visit_id,
     raw:patient_id::VARCHAR AS patient_id,
     raw:dept_id::VARCHAR AS dept_id,
@@ -17,11 +15,11 @@ select
     raw:billing.insurance_covered::BOOLEAN AS insurance_covered,
 
     f.value:description::VARCHAR AS diagnosis,
-    f.value:icd10::VARCHAR AS icd10
+    f.value:icd10::VARCHAR AS icd10,
 
     source_file,
     load_timestamp
 
 
-from Bronze_sch.bronze_json_01,
+from bronze_sch.visits_raw,
 lateral flatten(input => raw:diagnosis) as f;

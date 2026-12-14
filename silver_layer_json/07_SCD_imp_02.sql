@@ -1,47 +1,3 @@
--- SCD Type2 Implementation
-ALTER table silver_sch.silver_json_01
-add column 
-    start_date timestamp_ntz,
-    end_date timestamp_ntz,
-    is_current boolean;
-
-update silver_sch.silver_json_01
-set
-    start_date = coalesce(load_timestamp, current_timestamp()),
-    end_date = NULL,
-    is_current = true
-where start_date is null;
-
-select 
-    visit_id,
-    patient_id,
-    doctor_id,
-    diagnosis,
-    icd10,
-    start_date,
-    end_date,
-    is_current
-from silver_sch.silver_json_01
-order by visit_id;
-
--- stream on Silver_json table
-create or replace stream silver_sch.silver_json_stream
-on table silver_sch.silver_json_01;
-
-select * from silver_sch.silver_json_stream;
-
-update silver_sch.silver_json_01
-set diagnosis = 'updated diagnosis'
-where visit_id = 'V5001';
-
-select visit_id,
-    diagnosis,
-    metadata$action,
-    metadata$isupdate,
-    metadata$row_id
-from silver_sch.silver_json_stream;
-
-
 CREATE OR REPLACE PROCEDURE silver_sch.scd_type2_procedure()
 RETURNS VARCHAR
 LANGUAGE SQL
@@ -52,7 +8,7 @@ BEGIN
     BEGIN TRANSACTION;
 
     -- Step 1: Expire old records
-    UPDATE silver_sch.silver_json_01 T
+    UPDATE silver_sch.visits T
     SET
         END_DATE = CURRENT_TIMESTAMP(),
         IS_CURRENT = FALSE
@@ -64,7 +20,7 @@ BEGIN
         AND T.IS_CURRENT = TRUE;
 
     -- Step 2: Insert new records
-    INSERT INTO silver_sch.silver_json_01
+    INSERT INTO silver_sch.visits
     (
         VISIT_ID,
         PATIENT_ID,
@@ -108,4 +64,3 @@ EXCEPTION
 
 END;
 $$;
-
