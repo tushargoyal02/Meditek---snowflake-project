@@ -44,7 +44,8 @@ from (
         metadata$filename,
         metadata$file_row_number,
         current_timestamp()::timestamp_ntz
-    from @meditekdb.bronze_sch.s3_integration/
+   -- USE THE CORRECT PROJECT STAGE
+from @meditekdb.bronze_sch.meditek_stage/
 )
 file_format = (
     format_name = 'meditekdb.bronze_sch.meditek_csv_format'

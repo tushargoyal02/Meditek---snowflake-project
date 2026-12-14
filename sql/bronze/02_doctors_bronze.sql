@@ -33,7 +33,7 @@ from (
         metadata$filename,
         current_timestamp()::timestamp_ntz
     -- USE THE ACTUAL PROJECT STAGE
-from @meditekdb.bronze_sch.s3_integration/doctors.csv
+from @meditekdb.bronze_sch.meditek_stage/doctors.csv
 )
 file_format = (
     format_name = 'meditekdb.bronze_sch.meditek_csv_format'
